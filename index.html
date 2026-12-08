@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="minimal-sand">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXCITE-MENT — Tablero Visual Adaptativo & Weekly Wrapped</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand" id="btnHome" title="Volver al inicio">
+      <span class="brand-dot"></span>
+      <span class="brand-name">EXCITE-MENT</span>
+      <span class="brand-badge" id="activeThemeBadge">Minimal Sand</span>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Buscar estilos, paleta, arquitectura, outfits, arte..." autocomplete="off" />
+      <button id="clearSearchBtn" class="icon-btn hidden" title="Limpiar búsqueda">&times;</button>
+    </div>
+
+    <nav class="nav-actions">
+      <button class="nav-pill active" data-view="explore" id="navExplore">Para ti</button>
+      <button class="nav-pill" data-view="saved" id="navSaved">Guardados <span class="counter" id="savedCount">0</span></button>
+      <button class="nav-pill wrapped-trigger" id="btnOpenWrapped">
+        <span class="sparkle">✦</span> Wrapped Semanal
+      </button>
+      <button class="nav-pill outline" id="btnOpenProfile" title="Ajustar perfil físico, personalidad y gustos">
+        <span id="profileAvatar">🎨</span> Mi Perfil
+      </button>
+      <button class="btn-primary small" id="btnOpenCreate">+ Crear Pin</button>
+    </nav>
+  </header>
+
+  <!-- Sub-header: Dynamic Color Engine & Taste Filter Strip -->
+  <section class="control-strip">
+    <div class="taste-chips" id="categoryChips">
+      <!-- Injected dynamically -->
+    </div>
+
+    <div class="color-engine-box">
+      <label class="toggle-auto" title="Si está activo, la interfaz cambia automáticamente según lo que miras y guardas. Si lo desactivas, puedes elegir cualquier atmósfera libremente.">
+        <input type="checkbox" id="autoColorToggle" checked />
+        <span>Color Adaptativo Auto</span>
+      </label>
+      <div class="palette-swatches" id="paletteSwatches" title="Selector manual de atmósfera visual">
+        <!-- Theme swatches injected dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="main-container">
+    <!-- Adaptive Banner -->
+    <div class="adaptive-banner" id="adaptiveBanner">
+      <div class="banner-info">
+        <span class="banner-eyebrow" id="bannerEyebrow">AFINIDAD ACTIVA • 94% MATCH</span>
+        <h1 id="bannerTitle">Curaduría adaptada a tu esencia</h1>
+        <p id="bannerSubtitle">Explora pines y guarda tus favoritos: la paleta de toda la app mutará en tiempo real según tus elecciones.</p>
+      </div>
+      <div class="banner-actions">
+        <button class="btn-secondary" id="btnBannerProfile">Calibrar Físico y Personalidad</button>
+        <button class="btn-primary" id="btnBannerWrapped">Ver mi Wrapped de esta semana ✦</button>
+      </div>
+    </div>
+
+    <!-- Masonry Grid -->
+    <div class="masonry-grid" id="masonryGrid"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">✦</div>
+      <h3>Aún no hay pines en esta vista</h3>
+      <p>Guarda ideas del feed principal o crea tu propio pin personalizado.</p>
+      <button class="btn-primary" id="btnResetFilters">Explorar todo el feed</button>
+    </div>
+  </main>
+
+  <!-- MODAL 1: Perfil Físico, Personalidad y Gustos -->
+  <div class="modal-backdrop hidden" id="profileModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">CALIBRACIÓN DE IDENTIDAD</span>
+          <h2>Tu Perfil Físico, Personalidad y Gustos</h2>
+        </div>
+        <button class="close-btn" data-close="profileModal">&times;</button>
+      </div>
+
+      <form id="profileForm" class="modal-body grid-form">
+        <div class="form-section">
+          <h3>1. Rasgos Físicos & Colorimetría</h3>
+          <p class="helper-text">Usamos estos datos en tu Wrapped semanal para sugerirte estilos, cortes y paletas que armonizan contigo.</p>
+
+          <label>Subtono de piel / Colorimetría natural</label>
+          <select id="physUndertone">
+            <option value="warm">Cálido (Dorado, oliva, bronceado suave)</option>
+            <option value="cool">Frío (Rosado, porcelana, subtono azulado)</option>
+            <option value="neutral">Neutro (Equilibrio cálido-frío versátil)</option>
+          </select>
+
+          <label>Contraste natural (cabello, ojos y piel)</label>
+          <select id="physContrast">
+            <option value="high">Alto contraste (ej. cabello oscuro + piel clara)</option>
+            <option value="medium">Contraste medio (tonos armoniosos medios)</option>
+            <option value="low">Bajo contraste (tonos suaves, rubios o monocromáticos)</option>
+          </select>
+
+          <label>Complexión / Silueta preferida al vestir</label>
+          <select id="physBuild">
+            <option value="structured">Estructurada / Atlética (líneas limpias y hombros definidos)</option>
+            <option value="fluid">Fluida / Curvilínea (caídas suaves, cintura marcada)</option>
+            <option value="petite">Compacta / Proporción vertical (monocromo y cortes altos)</option>
+            <option value="tall">Alargada / Vertical (capas largas, volumen equilibrado)</option>
+          </select>
+        </div>
+
+        <div class="form-section">
+          <h3>2. Personalidad & Energía</h3>
+          <p class="helper-text">Define cómo te relacionas con tu entorno visual y creativo.</p>
+
+          <label>Energía social y creativa</label>
+          <select id="persEnergy">
+            <option value="introspective">Introspectiva & Serena (calma, lectura, espacios íntimos)</option>
+            <option value="expressive">Expresiva & Magnética (arte audaz, color, protagonismo)</option>
+            <option value="analytical">Analítica & Minimalista (orden, arquitectura, precisión)</option>
+            <option value="adventurous">Aventurera & Libre (naturaleza, viajes, textura orgánica)</option>
+          </select>
+
+          <label>Estética base favorita</label>
+          <select id="persAesthetic">
+            <option value="minimal-sand">Minimalismo Cálido & Arquitectura</option>
+            <option value="botanical-sage">Botánica Orgánica & Slow Living</option>
+            <option value="cyber-neon">Neo-Futurismo & Arte Digital</option>
+            <option value="editorial-noir">Editorial Nocturno & Old Money</option>
+            <option value="terracotta-art">Mediterráneo, Cerámica & Arte</option>
+            <option value="pastel-dream">Soft Pastel & Diseño Poético</option>
+          </select>
+
+          <label>Temas que más te atraen (selecciona varios)</label>
+          <div class="checkbox-pills" id="interestPills">
+            <label><input type="checkbox" value="Moda" checked><span>Moda & Outfits</span></label>
+            <label><input type="checkbox" value="Interiores" checked><span>Interiores</span></label>
+            <label><input type="checkbox" value="Arte" checked><span>Arte & Ilustración</span></label>
+            <label><input type="checkbox" value="Naturaleza"><span>Naturaleza</span></label>
+            <label><input type="checkbox" value="Tech & UI"><span>Tech & Diseño</span></label>
+            <label><input type="checkbox" value="Gastronomía"><span>Gastronomía</span></label>
+          </div>
+        </div>
+
+        <div class="modal-footer full-span">
+          <button type="button" class="btn-secondary" data-close="profileModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Perfil y Adaptar App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: WEEKLY WRAPPED -->
+  <div class="modal-backdrop hidden" id="wrappedModal">
+    <div class="modal-card wrapped-card">
+      <div class="wrapped-header">
+        <div>
+          <span class="wrapped-pill" id="wrappedWeekLabel">SEMANA ACTUAL • REPORTE DE IDENTIDAD</span>
+          <h2>Tu EXCITE-MENT Wrapped Semanal</h2>
+        </div>
+        <button class="close-btn" data-close="wrappedModal">&times;</button>
+      </div>
+
+      <div class="wrapped-slides" id="wrappedContent">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <div class="wrapped-footer">
+        <div class="slide-dots" id="wrappedDots"></div>
+        <div class="wrapped-nav">
+          <button class="btn-secondary" id="prevSlideBtn">← Anterior</button>
+          <button class="btn-primary" id="nextSlideBtn">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Crear Nuevo Pin -->
+  <div class="modal-backdrop hidden" id="createModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">NUEVA INSPIRACIÓN</span>
+          <h2>Añadir Pin a tu Tablero</h2>
+        </div>
+        <button class="close-btn" data-close="createModal">&times;</button>
+      </div>
+      <form id="createPinForm" class="modal-body stack-form">
+        <label>Título del Pin</label>
+        <input type="text" id="newPinTitle" required placeholder="Ej. Sastrería fluida en lino crudo" />
+
+        <label>Categoría</label>
+        <select id="newPinCategory">
+          <option value="Moda">Moda</option>
+          <option value="Interiores">Interiores</option>
+          <option value="Arte">Arte</option>
+          <option value="Naturaleza">Naturaleza</option>
+          <option value="Tech & UI">Tech & UI</option>
+          <option value="Gastronomía">Gastronomía</option>
+        </select>
+
+        <label>Atmósfera cromática que transmite</label>
+        <select id="newPinTheme">
+          <option value="minimal-sand">Minimal Sand (Tierra y Crema)</option>
+          <option value="botanical-sage">Botanical Sage (Verde Orgánico)</option>
+          <option value="cyber-neon">Cyber Electric (Neón y Cobalto)</option>
+          <option value="editorial-noir">Editorial Noir (Carbón y Oro)</option>
+          <option value="terracotta-art">Terracotta Studio (Arcilla y Sol)</option>
+          <option value="pastel-dream">Pastel Dream (Lavanda y Rosa)</option>
+        </select>
+
+        <label>Descripción o nota personal</label>
+        <textarea id="newPinDesc" rows="3" placeholder="¿Por qué te inspira esta idea?"></textarea>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="createModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Publicar y Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Detalle de Pin -->
+  <div class="modal-backdrop hidden" id="detailModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <span class="modal-tag" id="detailCategory">CATEGORÍA</span>
+        <button class="close-btn" data-close="detailModal">&times;</button>
+      </div>
+      <div class="detail-layout" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
